@@ -11,6 +11,10 @@ init_ckpt=$(realpath $2)
 output_dir=$3
 dataset=$(basename $config_file | sed 's/.*_\(.*\)\.py/\1/')
 
+# gpu config
+num_gpus=${NUM_GPUS:-1}
+
+
 # env config
 export DETECTRON2_DATASETS="$root_dir/datas/"
 export HF_HOME="$root_dir/inits/huggingface"
@@ -25,6 +29,7 @@ mkdir -p $evaluation_dir
 cd $code_dir
 PYTHONPATH="$(dirname $0)":$PYTHONPATH \
     python ./tools/train_net.py \
+    --num-gpus $num_gpus \
     --config-file $config_file \
     --eval-only \
     --resume \

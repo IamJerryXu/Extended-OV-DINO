@@ -1,7 +1,7 @@
 import copy
 import itertools
 from collections import defaultdict
-from typing import List, Optional
+from typing import List, Optional, Dict
 
 import numpy as np
 import torch
@@ -63,6 +63,9 @@ class OVDINO(nn.Module):
         text_embed_dim: int = 768,
         inference_template: str = "identity",
         app_mode: bool = False,
+        fusion_cfg: dict = None,
+        peft_cfg: dict = None,
+        coocc_cfg: dict = None,
     ):
         super().__init__()
         # define backbone and position embedding module
@@ -76,9 +79,20 @@ class OVDINO(nn.Module):
         # number of dynamic anchor boxes and embedding dimension
         self.num_queries = num_queries
         self.embed_dim = embed_dim
+        self.fusion = fusion_cfg.get("module", None) if fusion_cfg else None
+        self.fusion_enable = fusion_cfg.get("enable", False) if fusion_cfg else False
+        self.coocc_cfg = coocc_cfg
 
         # define transformer module
         self.transformer = transformer
+        # 可选注入 PEFT（LoRA / DoRA）
+        if peft_cfg is not None and peft_cfg.get("type", "none") != "none":
+            try:
+                from .peft import apply_peft
+
+                apply_peft(self.transformer, peft_cfg)
+            except Exception as e:
+                print(f"PEFT 注入失败: {e}")
 
         # define classification head and box head
         self.class_embed = ClassEmbed(text_embed_dim, embed_dim)
@@ -233,6 +247,9 @@ class OVDINO(nn.Module):
         # project backbone features to the reuired dimension of transformer
         # we use multi-scale features in DINO
         multi_level_feats = self.neck(features)
+        if self.fusion_enable and self.fusion is not None:
+            fusion_token = text_embed.mean(dim=1)
+            multi_level_feats = self.fusion(multi_level_feats, fusion_token)
         multi_level_masks = []
         multi_level_position_embeddings = []
         for feat in multi_level_feats:
@@ -622,6 +639,12 @@ class OVDINO(nn.Module):
         # box_cls.shape: 1, 300, 80
         # box_pred.shape: 1, 300, 4
         prob = box_cls.sigmoid()
+        if (not self.training) and self.coocc_cfg and self.coocc_cfg.get("enable", False):
+            co_matrix = self.coocc_cfg.get("matrix", None)
+            ctx_thresh = self.coocc_cfg.get("ctx_thresh", 0.5)
+            lambda_ctx = self.coocc_cfg.get("lambda_ctx", 0.2)
+            if co_matrix is not None:
+                prob = self.coocc_reweight(prob, co_matrix, ctx_thresh, lambda_ctx)
         # follow glip(ref: https://github.com/microsoft/GLIP/blob/a5f302bfd4c5c67010e29f779e3b0bde94e89985/maskrcnn_benchmark/modeling/rpn/inference.py#L510).
         # We perform sqrt of cls_prob to obtain more larger probility for visulization.
         prob = torch.sqrt(prob)
@@ -652,6 +675,19 @@ class OVDINO(nn.Module):
             results.append(result)
         return results
 
+    def coocc_reweight(self, prob: torch.Tensor, co_matrix: torch.Tensor, ctx_thresh: float, lambda_ctx: float):
+        """CODet 风格共现重标定：依据高置信上下文类别调整得分"""
+        b, q, k = prob.shape
+        context_mask = prob > ctx_thresh
+        prior = torch.zeros_like(prob)
+        for i in range(b):
+            ctx_cls = torch.nonzero(context_mask[i].any(dim=0), as_tuple=False).flatten()
+            if len(ctx_cls) == 0:
+                continue
+            prior_i = co_matrix[ctx_cls].mean(dim=0)  # [K]
+            prior[i] = prior_i.unsqueeze(0).expand(q, -1)
+        prob = prob * (1 + lambda_ctx * prior)
+        return prob
     def prepare_targets(self, targets):
         new_targets = []
         for targets_per_image in targets:

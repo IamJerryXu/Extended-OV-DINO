@@ -13,14 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from . import datasets
-from .dataset_mappers import (
-    COCOInstanceNewBaselineDatasetMapper,
-    COCOPanopticNewBaselineDatasetMapper,
-    MaskFormerInstanceDatasetMapper,
-    MaskFormerPanopticDatasetMapper,
-    MaskFormerSemanticDatasetMapper,
-)
+from . import datasets  # 仅保留 LVIS 注册
 from .detr_dataset_mapper import DetrDatasetMapper
 from .evaluation import LVISFixedAPEvaluator
 from .transforms import ColorAugSSDTransform

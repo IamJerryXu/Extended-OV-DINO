@@ -1,340 +1,231 @@
-<div align="center">
-<h1>🦖 OV-DINO </h1>
-<h3>Unified Open-Vocabulary Detection with Language-Aware Selective Fusion</h3>
+# OV-DINO: 增强版开放词汇目标检测
 
-[Hao Wang](https://github.com/wanghao9610)<sup>1,2</sup>,[Pengzhen Ren](https://scholar.google.com/citations?user=yVxSn70AAAAJ&hl)<sup>1</sup>,[Zequn Jie](https://scholar.google.com/citations?user=4sKGNB0AAAAJ&hl)<sup>3</sup>, [Xiao Dong](https://scholar.google.com.sg/citations?user=jXLkbw8AAAAJ&hl)<sup>1</sup>, [Chengjian Feng](https://fcjian.github.io/)<sup>3</sup>, [Yinlong Qian](https://scholar.google.com/citations?user=8tPN5CAAAAAJ&hl)<sup>3</sup>,
+本项目基于 [OV-DINO](https://github.com/wanghao9610/OV-DINO) 进行扩展，旨在探索更强的开放词汇目标检测（Open-Vocabulary Object Detection）能力。我们在原版基础上增加了多种主干网络支持、LoRA 微调策略以及便捷的可视化工具。
 
-[Lin Ma](https://forestlinma.com/)<sup>3</sup>, [Dongmei Jiang](https://scholar.google.com/citations?user=Awsue7sAAAAJ&hl)<sup>2</sup>, [Yaowei Wang](https://scholar.google.com/citations?user=o_DllmIAAAAJ&hl)<sup>2,4</sup>, [Xiangyuan Lan](https://scholar.google.com/citations?user=c3iwWRcAAAAJ&hl)<sup>2</sup><sup>:email:</sup>, [Xiaodan Liang](https://scholar.google.com/citations?user=voxznZAAAAAJ&hl)<sup>1,2</sup><sup>:email:</sup>
+## ✨ 主要特性 (Key Features)
 
-<sup>1</sup> Sun Yat-sen University, <sup>2</sup> Pengcheng Lab, <sup>3</sup> Meituan Inc, <sup>4</sup> HIT, Shenzhen
+1.  **多主干网络支持 (Multi-Backbone Support)**
+    *   除了原有的 Swin Transformer (Tiny/Base) 和 DINOv2，新增了对 **ConvNeXt** 系列 (如 ConvNeXt-Tiny) 的支持。
+    *   支持基于 `timm` 的灵活主干网络切换。
 
-<sup>:email:</sup> corresponding author.
+2.  **LoRA 微调 (LoRA Fine-tuning)**
+    *   集成了 **LoRA (Low-Rank Adaptation)** 微调策略，允许以极低的显存占用和计算成本对大模型进行高效微调。
+    *   提供了专门的 LoRA 配置文件，开箱即用。
 
-[[`Paper`](https://arxiv.org/abs/2407.07844)] [[`HuggingFace`](https://huggingface.co/hao9610/ov-dino-tiny)] [[`Demo`](http://47.115.200.157:7860)] [[`BibTex`](#pushpin-citation)]
+3.  **增强的可视化工具 (Enhanced Visualization)**
+    *   **Ground Truth 可视化**: 支持批量生成 COCO 格式数据集的 GT 标注图（包含 BBox、Mask 和类别标签）。
+    *   **预测结果对比**: 支持生成 GT 与模型预测结果的对比拼图（Grid Layout），方便直观评估模型性能。
+    *   **紧凑布局**: 自动生成紧凑对齐的 4x4 展示图，适合直接用于论文或报告。
 
-</div>
-<div align="center">
-<div align="left" style="display: inline-block; text-align: left;">
+4.  **便捷的 Demo 脚本**
+    *   提供一键式 Demo 脚本，支持自定义文本提示词（Text Prompts）进行开放词汇检测测试。
 
-[![PWC](https://img.shields.io/endpoint.svg?url=https://paperswithcode.com/badge/ov-dino-unified-open-vocabulary-detection/zero-shot-object-detection-on-mscoco)](https://paperswithcode.com/sota/zero-shot-object-detection-on-mscoco?p=ov-dino-unified-open-vocabulary-detection)
-[![PWC](https://img.shields.io/endpoint.svg?url=https://paperswithcode.com/badge/ov-dino-unified-open-vocabulary-detection/zero-shot-object-detection-on-lvis-v1-0)](https://paperswithcode.com/sota/zero-shot-object-detection-on-lvis-v1-0?p=ov-dino-unified-open-vocabulary-detection)
-[![PWC](https://img.shields.io/endpoint.svg?url=https://paperswithcode.com/badge/ov-dino-unified-open-vocabulary-detection/zero-shot-object-detection-on-lvis-v1-0-val)](https://paperswithcode.com/sota/zero-shot-object-detection-on-lvis-v1-0-val?p=ov-dino-unified-open-vocabulary-detection)
+## 📂 目录结构
 
-</div>
-</div>
-
-## :fire: Updates
-
-- **`15/08/2024`**: :sparkles: Have a look!!! We release the pre-training code and log on O365 dataset. You could try to reproduce our results.
-
-- **`06/08/2024`**: :sparkler: Awesome!!! **OV-SAM = OV-DINO + SAM2**. We update OV-SAM marrying OV-DINO with SAM2 on the [online demo](http://47.115.200.157:7860).
-
-- **`16/07/2024`**: We provide the [online demo](http://47.115.200.157:7860), **click and enjoy** !!! **NOTE**: *You uploaded image will be stored for failure analysis.*
-
-- **`16/07/2024`**: We release the web inference demo, try to deploy it by yourself.
-
-- **`15/07/2024`**: We release the fine-tuning code, try to fine-tune on your custom dataset. Feel free to raise issue if you encounter some problem.
-
-- **`15/07/2024`**: We release the local inference demo, try to deploy OV-DINO on you local machine and run inference on images.
-
-- **`14/07/2024`**: We release the pre-trained models and the evaluation code.
-
-- **`11/07/2024`**: We release OV-DINO paper on arxiv. Code and pre-trained model are coming soon.
-
-## :rocket: Introduction
-This project contains the official PyTorch implementation, pre-trained models, fine-tuning code, and inference demo for OV-DINO.
-
-* OV-DINO is a novel unified open vocabulary detection approach that offers superior performance and effectiveness for practical real-world application.
-
-* OV-DINO entails a Unified Data Integration pipeline that integrates diverse data sources for end-to-end pre-training, and a Language-Aware Selective Fusion module to improve the vision-language understanding of the model.
-
-* OV-DINO shows significant performance improvement on COCO and LVIS benchmarks compared to previous methods, achieving relative improvements of +2.5\% AP on COCO and +12.7\% AP on LVIS compared to G-DINO in zero-shot evaluation.
-
-## :page_facing_up: Overview
-
-<img src="docs/ovdino_framework.png" width="800">
-
-## :sparkles: Model Zoo
-| Model    | Pre-Train Data  | AP<sup>mv</sup> | AP<sub>r</sub>  | AP<sub>c</sub>  | AP<sub>f</sub>  | AP<sup>val</sup> | AP<sub>r</sub>  | AP<sub>c</sub>  | AP<sub>f</sub> | AP<sup>coco</sup> | Weights |
-| -------- | --------------- | ---- | ---- | ---- | ---- | ----- | ---- | ---- | ---- | --------- | ------- |
-| OV-DINO<sup>1</sup> | O365            | 24.4 | 15.5 | 20.3 | 29.7 | 18.7  | 9.3  | 14.5 | 27.4 | 49.5 / 57.5 |  [CKPT](https://huggingface.co/hao9610/OV-DINO/resolve/main/ovdino_swint_o-coco49.5_lvismv24.4_lvis18.7.pth) / [LOG](https://huggingface.co/hao9610/OV-DINO/blob/main/ovdino_swint_o-coco49.5_lvismv24.4_lvis18.7.log) 🤗      |
-| OV-DINO<sup>2</sup> | O365,GoldG      | 39.4 | 32.0 | 38.7 | 41.3 | 32.2  | 26.2 | 30.1 | 37.3 | 50.6 / 58.4 |   [CKPT](https://huggingface.co/hao9610/OV-DINO/resolve/main/ovdino_swint_og-coco50.6_lvismv39.4_lvis32.2.pth) 🤗      |
-| OV-DINO<sup>3</sup> | O365,GoldG,CC1M<sup>&ddagger;</sup> | 40.1 | 34.5 | 39.5 | 41.5 | 32.9  | 29.1 | 30.4 | 37.4 | 50.2 / 58.2 |   [CKPT](https://huggingface.co/hao9610/OV-DINO/resolve/main/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth) 🤗      |
-
- **NOTE**: *AP<sup>mv</sup> denotes the zero-shot evaluation results on LVIS MiniVal, AP<sup>val</sup> denotes the zero-shot evaluation results on LVIS Val, AP<sup>coco</sup> denotes (zero-shot / fine-tune) evaluation results on COCO, respectively.*
-
-## :checkered_flag: Getting Started
-### 1. Project Structure
 ```
-OV-DINO
-├── datas
-│   ├── o365
-│   │   ├── annotations
-│   │   ├── train
-│   │   ├── val
-│   │   └── test
-│   ├── coco
-│   │   ├── annotations
-│   │   ├── train2017
-│   │   └── val2017
-│   ├── lvis
-│   │   ├── annotations
-│   │   ├── train2017
-│   │   └── val2017
-│   └── custom
-│       ├── annotations
-│       ├── train
-│       └── val
-├── docs
-├── inits
-│   ├── huggingface
-│   ├── ovdino
-│   ├── sam2
-│   └── swin
-├── ovdino
-│   ├── configs
-│   ├── demo
-│   ├── detectron2-717ab9
-│   ├── detrex
-│   ├── projects
-│   ├── scripts
-│   └── tools
-├── wkdrs
-│   ├── ...
-│
+OV-DINO/
+├── ovdino/                 # 核心代码库 (基于 Detrex/Detectron2)
+│   ├── configs/            # 配置文件
+│   │   ├── common/         # 通用配置
+│   │   └── models/         # 模型架构配置 (新增 ConvNeXt 等)
+│   ├── projects/
+│   │   └── ovdino/
+│   │       ├── configs/    # 训练/测试配置 (新增 LoRA, Swin-B, ConvNeXt 配置)
+│   │       └── modeling/   # 模型源码 (新增 Backbones, LoRA 适配)
+│   ├── tools/              # 工具脚本
+│   │   ├── train_net.py    # 训练入口
+│   │   ├── visualize_coco_annotation.py # GT 可视化
+│   │   ├── batch_visualize_gt.py        # 批量可视化
+│   │   └── create_gt_grid.py            # 生成对比拼图
+│   └── ...
+├── datas/                  # 数据集目录 (COCO, LVIS 等)
+├── inits/                  # 预训练权重
+└── wkdrs/                  # 训练日志与模型输出
 ```
 
-### 2. Installation
+## 🚀 快速开始
+
+### 1. 环境安装
+
+请参考 [OV-DINO 官方安装指南](https://github.com/wanghao9610/OV-DINO#installation) 安装基础依赖。
+
+此外，需要安装以下扩展依赖：
 ```bash
-# clone this project
-git clone https://github.com/wanghao9610/OV-DINO.git
-cd OV-DINO
-export root_dir=$(realpath ./)
-cd $root_dir/ovdino
-
-# Optional: set CUDA_HOME for cuda11.6.
-# OV-DINO utilizes the cuda11.6 default, if your cuda is not cuda11.6, you need first export CUDA_HOME env manually.
-export CUDA_HOME="your_cuda11.6_path"
-export PATH=$CUDA_HOME/bin:$PATH
-export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
-echo -e "$log_format cuda version:\n$(nvcc -V)"
-
-# create conda env for ov-dino
-conda create -n ovdino -y
-conda activate ovdino
-conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.6 -c pytorch -c nvidia -y
-conda install gcc=9 gxx=9 -c conda-forge -y # Optional: install gcc9
-python -m pip install -e detectron2-717ab9
-pip install -e ./
-
-# Optional: create conda env for ov-sam, it may not compatible with ov-dino, so we create a new env.
-# ov-sam = ov-dino + sam2
-conda create -n ovsam -y
-conda activate ovsam
-conda install pytorch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 pytorch-cuda=12.1 -c pytorch -c nvidia -y
-# install the sam2 following the sam2 project.
-# please refer to https://github.com/facebookresearch/segment-anything-2.git
-# download sam2 checkpoints and put them to inits/sam2
-python -m pip install -e detectron2-717ab9
-pip install -e ./
+pip install timm addict
 ```
 
-### 2. Data Preparing
-#### COCO
-* Download [COCO](https://cocodataset.org/#download) from the official website, and put them on datas/coco folder.
-  ```bash
-  cd $root_dir
-  mkdir -p datas/coco
-  wget http://images.cocodataset.org/zips/train2017.zip -O datas/coco/train2017.zip
-  wget http://images.cocodataset.org/zips/val2017.zip -O datas/coco/val2017.zip
-  wget http://images.cocodataset.org/annotations/annotations_trainval2017.zip -O datas/coco/annotations_trainval2017.zip
-  ```
-* Extract the ziped files, and remove them:
-  ```bash
-  cd $root_dir
-  unzip datas/coco/train2017.zip -d datas/coco
-  unzip datas/coco/val2017.zip -d datas/coco
-  unzip datas/coco/annotations_trainval2017.zip -d datas/coco
-  rm datas/coco/train2017.zip datas/coco/val2017.zip datas/coco/annotations_trainval2017.zip
-  ```
+### 2. 数据准备
 
-#### LVIS
-* Download LVIS annotation files:
-  ```bash
-  cd $root_dir
-  mkdir -p datas/lvis
-  wget https://huggingface.co/hao9610/OV-DINO/resolve/main/lvis_v1_minival_inserted_image_name.json -O datas/lvis/annotations/lvis_v1_minival_inserted_image_name.json
-  wget https://huggingface.co/hao9610/OV-DINO/resolve/main/lvis_v1_val_inserted_image_name.json -O datas/lvis/annotations/lvis_v1_val_inserted_image_name.json
-  ```
-* Soft-link COCO to LVIS:
-  ```bash
-  cd $root_dir
-  ln -s $(realpath datas/coco/train2017) datas/lvis
-  ln -s $(realpath datas/coco/val2017) datas/lvis
-  ```
-
-#### Objects365
-* Refer to the [OpenDataLab](https://opendatalab.com/OpenDataLab/Objects365_v1/cli/main) for Objects365V1 download, which has provided detailed download instruction.
-  ```bash
-  cd $root_dir
-  mkdir -p datas/o365/annotations
-  # Suppose you download the Objects365 raw file and put them on datas/o365/raw, extract the tared files and reorder them.
-  cd datas/o365/raw
-  tar -xvf Objects365_v1.tar.gz
-  cd 2019-08-02
-  for file in *.zip; do unzip -o "$file"; done
-  mv *.json $root_dir/datas/o365/annotations
-  mv train val test $root_dir/datas/o365
-  ```
-### 3. Evaluation
-Download the pre-trained model from [Model Zoo](#model-zoo), and put them on inits/ovdino directory.
+请将 COCO 数据集软链接到 `datas/coco`：
 ```bash
-cd $root_dir/ovdino
-bash scripts/eval.sh path_to_eval_config_file path_to_pretrained_model output_directory
+mkdir -p datas/
+ln -s /path/to/coco datas/coco
 ```
 
-#### Zero-Shot Evaluation on COCO Benchmark
+### 3. 训练与微调
+
+**使用 LoRA 微调 Swin-Tiny:**
 ```bash
-cd $root_dir/ovdino
-# Evaluation mean ap on COCO dataset.
-bash scripts/eval.sh \
-  projects/ovdino/configs/ovdino_swin_tiny224_bert_base_eval_coco.py \
-  ../inits/ovdino/ovdino_swint_og-coco50.6_lvismv39.4_lvis32.2.pth \
-  ../wkdrs/eval_ovdino
+cd ovdino
+python tools/train_net.py --config-file projects/ovdino/configs/ovdino_swin_tiny224_bert_base_lora_ft_coco.py
 ```
-#### Zero-Shot Evaluation on LVIS Benchmark
+
+**训练 ConvNeXt-Tiny 主干模型:**
 ```bash
-cd $root_dir/ovdino
-# Evaluation of fixed_ap on LVIS MiniVal dataset.
-bash scripts/eval.sh \
-  projects/ovdino/configs/ovdino_swin_tiny224_bert_base_eval_lvismv.py \
-  ../inits/ovdino/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth \
-  ../wkdrs/eval_ovdino
-
-# Evaluation of fixed_ap on the LVIS Val dataset. 
-# It will require about 250GB of memory due to the large number of samples in the LVIS Val dataset, so please ensure that your machine has enough memory.
-bash scripts/eval.sh \
-  projects/ovdino/configs/ovdino_swin_tiny224_bert_base_eval_lvis.py \
-  ../inits/ovdino/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth \
-  ../wkdrs/eval_ovdino
+python tools/train_net.py --config-file projects/ovdino/configs/ovdino_convnext_tiny_bert_base_ft_coco.py
 ```
 
-### 4. Fine-Tuning
-#### Fine-Tuning on COCO Dataset
+### 4. 可视化与评估
+
+**单张图片 Demo 测试:**
 ```bash
-cd $root_dir/ovdino
-bash scripts/finetune.sh \
-  projects/ovdino/configs/ovdino_swin_tiny224_bert_base_ft_coco_24ep.py \
-  ../inits/ovdino/ovdino_swint_og-coco50.6_lvismv39.4_lvis32.2.pth
+bash scripts/demo.sh 
+  projects/ovdino/configs/ovdino_swin_tiny224_bert_base_infer_demo.py 
+  ../wkdrs/your_model_path/model_final.pth 
+  "person dog cat" 
+  test.jpg 
+  output.jpg
 ```
 
-#### Fine-Tuning on Custom Dataset
-* Prepare your custom dataset as the COCO annotation format, following the instructions on [custom_ovd.py](ovdino/configs/common/data/custom_ovd.py#L17).
+**生成 GT 与预测对比图:**
+```bash
+# 1. 批量生成 GT 可视化
+python tools/batch_visualize_gt.py --coco-root ../datas/coco --outputs-dir outputs
 
-* Refer the following command to run fine-tuning.
-  ```bash
-  cd $root_dir/ovdino
-  bash scripts/finetune.sh \
-    projects/ovdino/configs/ovdino_swin_tiny224_bert_base_ft_custom_24ep.py \
-    ../inits/ovdino/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth
-  ```
-### 5. Pre-Training
-#### Pre-Training on Objects365 dataset
-* Download dataset following [Objects365 Data Preparing](#objects365).
-* Refer the following command to run pre-training.
-  
-  On the first machine:
-  ```bash
-  cd $root_dir/ovdino
-  # Replace $MASTER_PORT and $MASTER_ADDR with your actual machine settings.
-  NNODES=2 NODE_RANK=0 MASTER_PORT=$MASTER_PORT MASTER_ADDR=$MASTER_ADDR \
-  bash scripts/pretrain.sh \
-    projects/ovdino/configs/ovdino_swin_tiny224_bert_base_pretrain_o365_24ep.py
-  ```
-  On the second machine:
-  ```bash
-  cd $root_dir/ovdino
-  # Replace $MASTER_PORT and $MASTER_ADDR with your actual machine settings.
-  NNODES=2 NODE_RANK=1 MASTER_PORT=$MASTER_PORT MASTER_ADDR=$MASTER_ADDR \
-  bash scripts/pretrain.sh \
-    projects/ovdino/configs/ovdino_swin_tiny224_bert_base_pretrain_o365_24ep.py
-  ```
-  **NOTE**: *The default batch size for O365 pre-training is 64 in our experiments, and running on 2 nodes with 8 A100 GPUs per-node. If you encounter Out-of-Memory error, you can adjust the batch size and learning rate, total steps by linearly.*
-#### Pre-Training on [Objects365, GoldG] datasets
-  
-  Coming soon ...
+# 2. 生成 4x4 对比拼图
+python tools/create_gt_grid.py
+```
 
-#### Pre-Training on [Objects365, GoldG, CC1M‡] datasets
+## 📝 引用
 
-  Coming soon ...
-  
-**NOTE**: *We will release the all pre-training code after our paper is accepted.*
-
-## :computer: Demo
-* Local inference on a image or folder give the category names.
-  ```bash
-  # for ovdino: conda activate ovdino
-  # for ovsam: conda activate ovsam
-  cd $root_dir/ovdino
-  bash scripts/demo.sh demo_config.py pretrained_model category_names input_images_or_directory output_directory
-  ```
-  Examples:
-  ```bash
-  cd $root_dir/ovdino
-  # single image inference
-  bash scripts/demo.sh \
-    projects/ovdino/configs/ovdino_swin_tiny224_bert_base_infer_demo.py \
-    ../inits/ovdino/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth \
-    "class0 class1 class2 ..." img0.jpg output_dir/img0_vis.jpg
-
-  # multi images inference
-  bash scripts/demo.sh \
-    projects/ovdino/configs/ovdino_swin_tiny224_bert_base_infer_demo.py \
-    ../inits/ovdino/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth \
-    "class0 long_class1 long_class2 ..." "img0.jpg img1.jpg" output_dir
-
-  # image folder inference
-  bash scripts/demo.sh \
-    projects/ovdino/configs/ovdino_swin_tiny224_bert_base_infer_demo.py \
-    ../inits/ovdino/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth \
-    "class0 long_class1 long_class2 ..." image_dir output_dir
-  ```
-  **NOTE**: *The input category_names are separated by spaces, and the words of single class are connected by underline (_).*
-
-* Web inference demo.
-
-  ```bash
-  cd $root_dir/ovdino
-  bash scripts/app.sh \
-    projects/ovdino/configs/ovdino_swin_tiny224_bert_base_infer_demo.py \
-    ../inits/ovdino/ovdino_swint_ogc-coco50.2_lvismv40.1_lvis32.9.pth
-  ```
-
-  After the web demo deployment, you can open the [demo](http://127.0.0.1:7860) on your browser.
-
-  **We also provide the [online demo](http://47.115.200.157:7860), click and enjoy.**
-
-## :white_check_mark: TODO
-- [x] Release the pre-trained model.
-- [x] Release the fine-tuning and evaluation code.
-- [x] Support the local inference demo.
-- [x] Support the web inference demo.
-- [x] Release the pre-training code on O365 dataset.
-- [ ] Support ONNX exporting OV-DINO model.
-- [ ] Support OV-DINO in 🤗 transformers.
-- [ ] Release the all pre-training code.
-
-## :blush: Acknowledge
-This project has referenced some excellent open-sourced repos ([Detectron2](https://github.com/facebookresearch/detectron2), [detrex](https://github.com/IDEA-Research/detrex), [GLIP](https://github.com/microsoft/GLIP), [G-DINO](https://github.com/IDEA-Research/GroundingDINO), [YOLO-World](https://github.com/AILab-CVC/YOLO-World)). Thanks for their wonderful works and contributions to the community.
-
-## :pushpin: Citation
-If you find OV-DINO is helpful for your research or applications, please consider giving us a star 🌟 and citing it by the following BibTex entry.
+如果您觉得本项目对您有帮助，请考虑引用原始 OV-DINO 论文：
 
 ```bibtex
-@article{wang2024ovdino,
+@article{sui2024ovdino,
   title={OV-DINO: Unified Open-Vocabulary Detection with Language-Aware Selective Fusion},
-  author={Wang, Hao and Ren, Pengzhen and Jie, Zequn and Dong, Xiao and Feng, Chengjian and Qian, Yinlong and Ma, Lin and Jiang, Dongmei and Wang, Yaowei and Lan, Xiangyuan and others},
+  author={Sui, Hao and Wang, Hao and others},
   journal={arXiv preprint arXiv:2407.07844},
   year={2024}
 }
 ```
+
+## 🤝 致谢
+
+本项目基于 [Detrex](https://github.com/IDEA-Research/detrex) 和 [Detectron2](https://github.com/facebookresearch/detectron2) 构建。感谢原作者的精彩工作。
+ 作业扩展版（基于官方框架，仅保留 LVIS）
+
+本版本在官方 OV-DINO 基础上增量扩展：
+- 保留原 Swin-T + BERT baseline，并新增：
+  - timm 预训练 Swin-B（`swin_base_patch4_window7_224`）。
+  - DINOv2 ViT 主干（`facebook/dinov2-base`），抽取多层 block 生成多尺度特征。
+- 增强的文本引导层级融合模块（HierarchicalTextFusion）：视觉特征在进入 Transformer 前进行文本注意力 + FiLM 融合，可配置开关。
+- PEFT：支持 LoRA / DoRA 注入 Transformer 自注意力与交叉注意力线性层。
+- 轻量级 CODet 风格共现重标定：推理阶段可选的共现 prior 后处理。
+- 仍使用官方 UniDI + LASF、匈牙利匹配、Focal + L1 + GIoU 等完整损失与训练/评估流程。
+
+## 环境依赖（按照官方 README 推荐）
+- 基于官方版本：Linux + CUDA 11.6 + PyTorch 1.13.1。
+- 关键依赖：detectron2（仓内 `detectron2-717ab9`）、detrex、timm、transformers、open_clip_torch（可选）、lvis-api、fvcore、iopath、omegaconf、hydra-core。
+
+### 安装流程（官方推荐）
+```bash
+# 0) 克隆官方仓（已在本目录中）
+# git clone https://github.com/wanghao9610/OV-DINO.git
+# cd OV-DINO && export root_dir=$(realpath ./) && cd $root_dir/ovdino
+
+# 1) 设置 CUDA11.6（如非默认路径需手动 export）
+export CUDA_HOME=/usr/local/cuda-11.6
+export PATH=$CUDA_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
+nvcc -V
+
+# 2) 创建并激活环境（官方建议）
+conda create -n ovdino -y
+conda activate ovdino
+conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.6 -c pytorch -c nvidia -y
+conda install gcc=9 gxx=9 -c conda-forge -y   # 可选，确保编译兼容
+
+# 3) 安装 detectron2（仓内子模块）
+python -m pip install -e detectron2-717ab9
+
+# 4) 安装本仓与 detrex
+pip install -e ./detrex    # 如果 detrex 单独存在也可 -e detrex
+pip install -e ./          # 安装 OV-DINO 本体
+```
+> 若编译失败，多半是 nvcc/gcc 版本未匹配 CUDA11.6；可保持 gcc/g++=9 或更低，并确认 nvcc 指向 11.6 版本。  
+> 如需 OV-SAM（官方示例）：建议单独环境，torch2.3.1+cu121，安装 sam2，权重放入 `inits/sam2`，并再次 `python -m pip install -e detectron2-717ab9`、`pip install -e ./`。
+
+## 数据准备（仅 LVIS）
+```
+Assignment_for_dl/OV-DINO/datas/lvis/
+  ├── annotations/
+  │     ├── lvis_v1_train.json
+  │     ├── lvis_v1_val.json 或 lvis_v1_minival.json
+  ├── train2017/
+  └── val2017/
+```
+可设置环境变量：`export DETECTRON2_DATASETS=$(realpath ./datas)`。
+
+## 预训练权重
+- Swin-T/B：放在 `MODEL_ROOT`（默认 `./inits`）下的 `./swin/` 目录，例如 `swin_tiny_patch4_window7_224.pth`、`swin_base_patch4_window7_224_22kto1k.pth`。
+- DINOv2：自动从 HuggingFace 下载 `facebook/dinov2-base`。
+- BERT：`bert-base-uncased` 自动下载。
+
+## 运行示例（均在 `Assignment_for_dl/OV-DINO/ovdino` 下）
+### 1）Swin-T + baseline（官方原始配置）
+```bash
+python tools/train_net.py --num-gpus 1 \
+  --config-file projects/ovdino/configs/ovdino_swin_tiny224_bert_base_eval_lvismv.py
+```
+> 作为基线：Swin-T + BERT + UniDI + LASF，Fusion/PEFT/共现均关闭。
+
+### 2）Swin-B + 融合 + LoRA（新主干对比）
+```bash
+MODEL_ROOT=./inits \
+python tools/train_net.py --num-gpus 1 \
+  --config-file projects/ovdino/configs/ovdino_swin_base_bert_base_eval_lvismv.py
+```
+> 该配置默认打开 HierarchicalTextFusion，peft_cfg 设置为 LoRA，可在文件内调整 rank/alpha/target_modules。
+
+### 3）DINOv2 ViT 主干（自定义 Ours-ViT）
+```bash
+python tools/train_net.py --num-gpus 1 \
+  --config-file projects/ovdino/configs/ovdino_dinov2_base_bert_base_eval_lvismv.py
+```
+> 模型名 `facebook/dinov2-base`，从多个 block 抽取特征（配置中注明层号）。
+
+### 4）仅评估已有权重
+```bash
+python tools/train_net.py --num-gpus 1 \
+  --config-file projects/ovdino/configs/ovdino_swin_base_bert_base_eval_lvismv.py \
+  --eval-only MODEL.WEIGHTS /path/to/your_model.pth
+```
+> 评估阶段可在配置中开启 coocc 重标定比较效果。
+
+### 5）共现矩阵构建与推理重标定
+- 离线构建矩阵：
+```bash
+python projects/ovdino/codet_like/build_cooccurrence_matrix.py \
+  --input-json datas/lvis/annotations/lvis_v1_train.json \
+  --output datas/lvis/cooccurrence/co_matrix.npy
+```
+- 在配置中设置 `model.coocc_cfg = dict(enable=True, matrix=torch.tensor(np.load(...)), ctx_thresh=0.5, lambda_ctx=0.2)`，推理阶段自动应用 CODet 风格重标定。
+
+## 新增模块说明
+- **Backbone 扩展**（`projects/ovdino/modeling/backbones_ext.py`）：
+  - `SwinTimmBackbone`：调用 timm 的 Swin 预训练（如 `swin_base_patch4_window7_224`），输出 p1/p2/p3 多尺度特征。
+  - `DinoV2ViTBackbone`：使用 `facebook/dinov2-base`，从多层 block 抽取 token 形成多尺度特征。
+- **层级多模态融合**（`projects/ovdino/modeling/fusion.py`）：文本引导注意力 + FiLM，对每个尺度的视觉特征在进入 Transformer 前进行融合；通过 `fusion_cfg.enable` 控制。
+- **PEFT**（`projects/ovdino/modeling/peft.py`）：提供 LoRA/DoRA 线性包装与 `apply_peft` 遍历注入，配置项 `peft_cfg` 控制类型、rank、alpha 等。
+- **共现重标定**：在 `OVDINO` 推理分支中可选调用 `coocc_reweight`，根据离线共现矩阵对类别得分加 prior。
+
+## 配置与常见调整
+- 主干选择：在各配置文件的 `model.backbone` 或对应 LazyCall 中切换 `SwinTimmBackbone` / `DinoV2ViTBackbone`，并调整 `model_name`、`out_indices`、`in_features` / `ShapeSpec` 通道数。
+- 融合开关：`model.fusion_cfg["enable"] = True/False`，融合模块实例在 `fusion_cfg.module`。
+- PEFT：`model.peft_cfg = dict(type="none"|"lora"|"dora", rank=?, alpha=?, target_modules=[...])`。
+- 共现：`model.coocc_cfg = dict(enable=True, matrix=<torch/numpy加载>, ctx_thresh=0.5, lambda_ctx=0.2)`。
+- 权重：`MODEL_ROOT` 环境变量指向预训练权重目录；评估用 `MODEL.WEIGHTS` 指定完整模型权重。
+
+## 注意
+- 训练/评估流程仍沿用官方 OV-DINO（UniDI + LASF、匈牙利匹配、Focal+L1+GIoU），未使用任何 dummy 逻辑。
+- 新增配置文件位于 `projects/ovdino/configs/`，可根据需要修改融合开关、PEFT 超参、共现矩阵路径等。

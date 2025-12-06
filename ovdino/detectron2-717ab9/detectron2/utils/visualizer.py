@@ -714,6 +714,7 @@ class Visualizer:
             assigned_colors = [
                 random_color(rgb=True, maximum=1) for _ in range(num_instances)
             ]
+        assigned_colors = [self._normalize_color(c) for c in assigned_colors]
         if num_instances == 0:
             return self.output
         if boxes is not None and boxes.shape[1] == 5:
@@ -822,6 +823,7 @@ class Visualizer:
             assigned_colors = [
                 random_color(rgb=True, maximum=1) for _ in range(num_instances)
             ]
+        assigned_colors = [self._normalize_color(c) for c in assigned_colors]
         if num_instances == 0:
             return self.output
 
@@ -939,6 +941,7 @@ class Visualizer:
             font_size = self._default_font_size
 
         # since the text background is dark, we don't want the text to be dark
+        color = self._normalize_color(color)
         color = np.maximum(list(mplc.to_rgb(color)), 0.2)
         color[np.argmax(color)] = max(0.8, np.max(color))
 
@@ -1132,6 +1135,7 @@ class Visualizer:
         """
         if color is None:
             color = random_color(rgb=True, maximum=1)
+        color = self._normalize_color(color)
         color = mplc.to_rgb(color)
 
         has_valid_segment = False
@@ -1182,6 +1186,7 @@ class Visualizer:
         """
         if color is None:
             color = random_color(rgb=True, maximum=1)
+        color = self._normalize_color(color)
         color = mplc.to_rgb(color)
 
         shape2d = (soft_mask.shape[0], soft_mask.shape[1])
@@ -1212,6 +1217,7 @@ class Visualizer:
         Returns:
             output (VisImage): image object with polygon drawn.
         """
+        color = self._normalize_color(color)
         if edge_color is None:
             # make edge color darker than the polygon color
             if alpha > 0.8:
@@ -1220,6 +1226,7 @@ class Visualizer:
                 )
             else:
                 edge_color = color
+        edge_color = self._normalize_color(edge_color)
         edge_color = mplc.to_rgb(edge_color) + (1,)
 
         polygon = mpl.patches.Polygon(
@@ -1248,12 +1255,36 @@ class Visualizer:
             jittered_color (tuple[double]): a tuple of 3 elements, containing the RGB values of the
                 color after being jittered. The values in the list are in the [0.0, 1.0] range.
         """
+        color = self._normalize_color(color)
         color = mplc.to_rgb(color)
         vec = np.random.rand(3)
         # better to do it in another color space
         vec = vec / np.linalg.norm(vec) * 0.5
         res = np.clip(vec + color, 0, 1)
         return tuple(res)
+
+    def _normalize_color(self, color):
+        """
+        Normalize various color inputs into a 3-tuple within [0, 1] that matplotlib accepts.
+        """
+        if color is None:
+            return color
+        if torch.is_tensor(color):
+            color = color.detach().cpu().numpy()
+        try:
+            arr = np.asarray(color, dtype=float).reshape(-1)
+        except Exception:
+            return color
+        if arr.size == 0:
+            return color
+        max_val = np.max(arr)
+        min_val = np.min(arr)
+        if not np.isfinite(max_val) or not np.isfinite(min_val):
+            return color
+        if max_val > 1.0 or min_val < 0.0:
+            arr = arr / 255.0
+        arr = np.clip(arr, 0.0, 1.0)
+        return tuple(arr[:3])
 
     def _create_grayscale_image(self, mask=None):
         """
@@ -1283,6 +1314,7 @@ class Visualizer:
                 modified color. Each value in the tuple is in the [0.0, 1.0] range.
         """
         assert brightness_factor >= -1.0 and brightness_factor <= 1.0
+        color = self._normalize_color(color)
         color = mplc.to_rgb(color)
         polygon_color = colorsys.rgb_to_hls(*mplc.to_rgb(color))
         modified_lightness = polygon_color[1] + (brightness_factor * polygon_color[1])

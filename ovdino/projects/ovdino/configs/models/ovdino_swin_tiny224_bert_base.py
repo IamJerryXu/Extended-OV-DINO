@@ -27,8 +27,8 @@ model = L(OVDINO)(
         out_indices=(1, 2, 3),
     ),
     language_backbone=L(BERTEncoder)(
-        tokenizer_cfg=dict(tokenizer_name="bert-base-uncased"),
-        model_name="bert-base-uncased",
+        tokenizer_cfg=dict(tokenizer_name="/data/QLI/Assignment_for_dl/OV-DINO/inits/huggingface/bert-base-uncased"),
+        model_name="/data/QLI/Assignment_for_dl/OV-DINO/inits/huggingface/bert-base-uncased",
         output_dim=256,
         padding_mode="longest",
         context_length=48,
