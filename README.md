@@ -1,4 +1,4 @@
-# OV-DINO: 增强版开放词汇目标检测
+# CoCalib-OVDet: 共现校准的开放词汇目标检测
 
 本项目基于 [OV-DINO](https://github.com/wanghao9610/OV-DINO) 进行扩展，旨在探索更强的开放词汇目标检测（Open-Vocabulary Object Detection）能力。我们在原版基础上增加了多种主干网络支持、LoRA 微调策略以及便捷的可视化工具。
 
